@@ -51,3 +51,24 @@ API sets lightweight `X-Content-Type-Options`, `Referrer-Policy`, and `X-Frame-O
 ## Auth token note
 
 Access tokens remain in `localStorage` for Build 7.2. Future consideration: HttpOnly secure cookies. Logout and 401 handling clear the token and send users to `/login` without looping auth endpoints.
+
+## Student access (registration closed)
+
+Production sets `PUBLIC_REGISTRATION_ENABLED=false`. Students are provisioned manually.
+
+| Sign-in method | What to do |
+|----------------|------------|
+| **Google** | Create a `users` row with their Google email (no password). They use **Continue with Google** on [login](https://frontend-production-f65c0.up.railway.app/login). New Google accounts are rejected until the row exists. |
+| **Email + password** | Run provision with a password, then append the lowercased email to `PASSWORD_LOGIN_EMAILS` on the **backend** service. Admins can always use password login. |
+
+One-off on the backend service (with `DATABASE_URL` from the app Postgres service):
+
+```bash
+cd backend
+python scripts/provision_student_user.py \
+  --email student@example.com \
+  --google-only \
+  --confirm-production
+```
+
+For password access, omit `--google-only` (a password is generated if `--password` is omitted). Share the password through your usual secure channel; do not commit it.
