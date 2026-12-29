@@ -181,3 +181,22 @@
 .auth-footer-link a:hover {
   text-decoration: underline;
 }
+
+.login-window-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--color-surface-muted) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.login-window-card {
+  width: min(100%, 26rem);
+  max-height: min(92dvh, 640px);
+  overflow: auto;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.12);
+}

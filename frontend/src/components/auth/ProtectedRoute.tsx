@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 
-import { JOBS_ONBOARDING_KEY, JOBS_PREFERENCES } from '@/components/navigation/navConfig'
+import { LoginWindow } from '@/components/auth/LoginWindow'
+import { JOBS_HOME, JOBS_ONBOARDING_KEY, JOBS_PREFERENCES } from '@/components/navigation/navConfig'
 import { useAuth } from '@/hooks/useAuth'
 import { googleDestination } from '@/lib/googleAuth'
 
@@ -17,7 +18,11 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    const from =
+      location.pathname && location.pathname !== '/'
+        ? `${location.pathname}${location.search}`
+        : JOBS_HOME
+    return <LoginWindow from={from} />
   }
 
   return children
