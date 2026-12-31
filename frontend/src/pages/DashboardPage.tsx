@@ -236,7 +236,7 @@ export function DashboardPage() {
               to="/roadmaps"
               className="mt-2 inline-block text-xs font-medium text-[var(--color-accent)] hover:underline"
             >
-              Career roadmap
+              Career roadmaps
             </Link>
           </div>
 

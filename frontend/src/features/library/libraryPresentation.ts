@@ -20,6 +20,23 @@ export function isImportAuthor(author: string) {
   return /cloudflare\s*import/i.test(author.trim())
 }
 
+/** Hide the category chip when it only repeats the Imported badge. */
+export function showLibraryCategoryBadge(category: string, author: string) {
+  const label = category.trim()
+  if (!label) return false
+  return !(isImportAuthor(author) && /^imported$/i.test(label))
+}
+
+/** Replace ingest storage copy with a student-facing description. */
+export function displayLibraryDescription(description: string) {
+  const trimmed = description.trim()
+  if (!trimmed) return ''
+  if (/^Catalog entry for .+ in Cloudflare storage\.?$/i.test(trimmed)) {
+    return 'Open this PDF to read it in the app, or save your reading status.'
+  }
+  return trimmed
+}
+
 export function readingStatusLabel(status: StudentBook['reading_status']) {
   if (status === 'reading') return 'Reading'
   if (status === 'completed') return 'Completed'

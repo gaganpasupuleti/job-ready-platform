@@ -6,7 +6,14 @@ import { ArrowLeft, BookOpen, ExternalLink } from 'lucide-react'
 import { Badge } from '@/components/common/Badge'
 import { Button } from '@/components/common/Button'
 import { Card } from '@/components/common/Card'
-import { formatLibraryTitle, isImportAuthor, readingStatusLabel, readingStatusVariant } from '@/features/library/libraryPresentation'
+import {
+  formatLibraryTitle,
+  isImportAuthor,
+  readingStatusLabel,
+  readingStatusVariant,
+  showLibraryCategoryBadge,
+  displayLibraryDescription,
+} from '@/features/library/libraryPresentation'
 import { EmptyState, ErrorState } from '@/components/practice-workspace/PracticeWorkspace'
 import { sectionStaleMessage, sectionUnavailable } from '@/features/dashboard/overviewModel'
 import { useAuth } from '@/hooks/useAuth'
@@ -131,7 +138,7 @@ function BookDetail({
           <h1 className="text-lg font-semibold leading-snug text-[var(--color-text)]">{title}</h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">{subtitle}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <Badge>{book.category}</Badge>
+            {showLibraryCategoryBadge(book.category, book.author) ? <Badge>{book.category}</Badge> : null}
             {isImportAuthor(book.author) ? <Badge variant="accent">Imported</Badge> : null}
             {book.available ? (
               <Badge variant={readingStatusVariant(book.reading_status)}>{readingStatusLabel(book.reading_status)}</Badge>
@@ -142,7 +149,11 @@ function BookDetail({
         </div>
       </div>
       <div className="p-5">
-      {book.description ? <p className="mb-4 break-words text-sm text-[var(--color-text)]">{book.description}</p> : null}
+      {displayLibraryDescription(book.description) ? (
+        <p className="mb-4 break-words text-sm text-[var(--color-text)]">
+          {displayLibraryDescription(book.description)}
+        </p>
+      ) : null}
       <div className="mb-5 flex flex-wrap gap-2">
         {book.available && book.has_file ? (
           <Link to={`/library/${book.id}/read`} className="jr-action-link">

@@ -292,6 +292,10 @@ test.describe('UI cohesion (mocked)', () => {
 
       await page.goto('/roadmaps/api-design')
       await expectAppTheme(page, 'light')
+      const showOutline = page.getByRole('button', { name: 'Show outline' })
+      if (await showOutline.isVisible().catch(() => false)) {
+        await showOutline.click()
+      }
       await page.getByRole('button', { name: 'REST principles' }).first().click()
       await expect(page.getByRole('dialog', { name: 'Topic details' })).toBeVisible()
       await page.screenshot({ path: path.join(AFTER, 'roadmap-mobile-article-390.png') })

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import {
   attachConsoleGuard,
   expectAuthenticatedStudentLanding,
+  expectSignedOut,
   fetchRegistrationOpen,
   loadManifest,
   loginAs,
@@ -41,14 +42,14 @@ test.describe('Auth', () => {
 
   test('protected route redirects when logged out', async ({ page }) => {
     await page.goto('/practice')
-    await expect(page).toHaveURL(/\/login/)
+    await expectSignedOut(page)
   })
 
   test('logout clears session', async ({ page }) => {
     await loginAs(page, fixtures.users.student)
     await logout(page)
     await page.goto('/practice')
-    await expect(page).toHaveURL(/\/login/)
+    await expectSignedOut(page)
   })
 
   test('failed logout still clears local session', async ({ page }) => {
@@ -62,7 +63,7 @@ test.describe('Auth', () => {
     })
     await logout(page)
     await page.goto('/practice')
-    await expect(page).toHaveURL(/\/login/)
+    await expectSignedOut(page)
   })
 
   test('stale 401 clears private cache and redirects to login', async ({ page }) => {
@@ -81,7 +82,7 @@ test.describe('Auth', () => {
       })
     })
     await page.goto('/jobs/applications')
-    await expect(page).toHaveURL(/\/login/, { timeout: 15_000 })
+    await expectSignedOut(page)
   })
 
   test('cross-tab token clear signs out this tab', async ({ page }) => {
@@ -101,7 +102,7 @@ test.describe('Auth', () => {
       )
     })
     await page.goto('/practice')
-    await expect(page).toHaveURL(/\/login/, { timeout: 15_000 })
+    await expectSignedOut(page)
   })
 
   test('AUTH-01 account switch does not leak prior private records', async ({ page, request }) => {

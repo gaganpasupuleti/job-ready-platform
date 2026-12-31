@@ -190,6 +190,14 @@ strong,
   padding-inline: var(--page-gutter);
 }
 
+.app-shell-standard[data-roadmap-viewer='true'] main {
+  padding: 0;
+}
+
+.app-shell-standard[data-roadmap-viewer='true'] .page-enter {
+  min-height: calc(100dvh - 4.5rem);
+}
+
 .app-shell-focused {
   background: var(--color-surface);
 }

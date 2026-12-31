@@ -15,6 +15,7 @@ import {
 import { fetchRoadmapCatalog } from '@/services/roadmapService'
 
 import { buildFlowGraph } from './graph'
+import { displayRoadmapDescription, displayRoadmapTitle } from './roadmapDisplay'
 import { filterOutlineNodes } from './graphValidation'
 import { RoadmapFlowCanvas } from './RoadmapFlowCanvas'
 import { RoadmapMobileTopicDialog } from './RoadmapMobileTopicDialog'
@@ -36,7 +37,9 @@ export function OfficialRoadmapView({ slug, title, description }: OfficialRoadma
   const navigate = useNavigate()
   const [selected, setSelected] = useState<OfficialRoadmapNode | null>(null)
   const [layoutLocked, setLayoutLocked] = useState(false)
-  const [outlineOpen, setOutlineOpen] = useState(true)
+  const [outlineOpen, setOutlineOpen] = useState(() =>
+    typeof window === 'undefined' ? true : !isMobileViewport(),
+  )
   const [mobileTopicOpen, setMobileTopicOpen] = useState(false)
   const [outlineQuery, setOutlineQuery] = useState('')
   const [cameraFocusId, setCameraFocusId] = useState<string | null>(null)
@@ -99,17 +102,19 @@ export function OfficialRoadmapView({ slug, title, description }: OfficialRoadma
     return () => window.clearTimeout(timer)
   }, [cameraFocusId])
 
-  const pageTitle =
+  const pageTitle = displayRoadmapTitle(
     title ??
-    catalogRow?.title ??
-    graphQuery.data?.title?.page ??
-    graphQuery.data?.title?.card ??
-    slug.replace(/-/g, ' ')
+      catalogRow?.title ??
+      graphQuery.data?.title?.page ??
+      graphQuery.data?.title?.card ??
+      slug.replace(/-/g, ' '),
+  )
 
+  const rawDescription = description ?? catalogRow?.description ?? ''
   const pageDescription =
-    description ??
-    catalogRow?.description ??
-    'Explore topics on the map. Select any topic to read notes when available.'
+    !rawDescription.trim() || /^Career path:\s*[\w-]+\.?$/i.test(rawDescription.trim())
+      ? 'Explore topics on the map. Select any topic to read notes when available.'
+      : displayRoadmapDescription(pageTitle, rawDescription)
 
   const topicErrorKind = useMemo((): 'none' | 'missing' | 'network' | 'session' => {
     if (!selected || topicQuery.isLoading || topicQuery.data) return 'none'

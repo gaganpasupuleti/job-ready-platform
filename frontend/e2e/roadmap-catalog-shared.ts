@@ -194,7 +194,8 @@ export async function auditSlugInBrowser(
 
     await page.goto(`/roadmaps/${slug}`, { waitUntil: 'domcontentloaded' })
     await expect(page.locator('#main-content')).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByRole('heading', { name: new RegExp(title, 'i') })).toBeVisible({
+    const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    await expect(page.getByRole('heading', { name: new RegExp(escapedTitle, 'i') })).toBeVisible({
       timeout: 30_000,
     })
     const flow = page.locator('.ors-canvas .react-flow')

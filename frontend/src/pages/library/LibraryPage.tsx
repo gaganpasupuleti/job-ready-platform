@@ -59,7 +59,8 @@ export function LibraryPage() {
         </p>
         {hiddenDupes > 0 ? (
           <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-            {published.length} unique titles · {hiddenDupes} duplicates hidden in list
+            {published.length} unique titles · {hiddenDupes}{' '}
+            {hiddenDupes === 1 ? 'duplicate' : 'duplicates'} hidden in list
           </p>
         ) : null}
         {hasFilters && filteredTotal !== catalogTotal ? (

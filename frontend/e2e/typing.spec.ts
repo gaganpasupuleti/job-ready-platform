@@ -190,7 +190,7 @@ test('storage failure still allows results; light and dark screenshots', async (
 
 test('typing route requires authentication', async ({ page }) => {
   await page.goto('/practice/typing')
-  await expect(page).toHaveURL(/\/login/)
+  await expect(page.getByRole('heading', { name: /sign in to jobready/i })).toBeVisible()
 })
 
 test('full screen hides chrome and keeps the live session controls', async ({ page }) => {

@@ -8,6 +8,7 @@ import {
   isImportAuthor,
   readingStatusLabel,
   readingStatusVariant,
+  showLibraryCategoryBadge,
 } from '@/features/library/libraryPresentation'
 import type { StudentBook } from '@/services/libraryService'
 
@@ -44,7 +45,7 @@ export function LibraryBookCard({ book, className }: LibraryBookCardProps) {
           <p className="mt-1 line-clamp-1 text-xs text-[var(--color-text-muted)]">{book.author}</p>
         ) : null}
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <Badge>{book.category}</Badge>
+          {showLibraryCategoryBadge(book.category, book.author) ? <Badge>{book.category}</Badge> : null}
           {isImportAuthor(book.author) ? <Badge variant="accent">Imported</Badge> : null}
           <Badge variant={book.available ? readingStatusVariant(book.reading_status) : 'warning'}>
             {book.available ? readingStatusLabel(book.reading_status) : 'Unavailable'}

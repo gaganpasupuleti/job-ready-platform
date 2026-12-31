@@ -5,6 +5,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/common/Badge'
 import { Button } from '@/components/common/Button'
 import { fetchRoadmapCatalog } from '@/services/roadmapService'
+import {
+  displayRoadmapDescription,
+  displayRoadmapTitle,
+} from '@/features/roadmap-official/roadmapDisplay'
+import '@/features/roadmap-official/official-roadmap.css'
 
 function categoryForSlug(slug: string): string {
   if (slug.includes('ai') || slug.includes('ml') || slug.includes('data')) return 'Data & AI'
@@ -24,7 +29,7 @@ export function RoadmapsPage() {
     retry: false,
   })
 
-  const roadmaps = data?.roadmaps ?? []
+  const roadmaps = useMemo(() => data?.roadmaps ?? [], [data?.roadmaps])
 
   const categories = useMemo(() => {
     const set = new Set(roadmaps.map((item) => categoryForSlug(item.family_slug)))
@@ -38,35 +43,39 @@ export function RoadmapsPage() {
       if (!q) return true
       return (
         item.title.toLowerCase().includes(q) ||
+        displayRoadmapTitle(item.title).toLowerCase().includes(q) ||
         item.family_slug.includes(q) ||
-        item.description.toLowerCase().includes(q)
+        item.description.toLowerCase().includes(q) ||
+        displayRoadmapDescription(item.title, item.description).toLowerCase().includes(q)
       )
     })
   }, [roadmaps, query, category])
 
+  const total = data?.meta?.total ?? roadmaps.length
+
   return (
-    <div className="module-page space-y-6">
+    <div className="module-page roadmap-catalog space-y-6">
       <header className="module-heading">
         <div>
           <p className="eyebrow">Career</p>
           <h1>Career roadmaps</h1>
           <p className="mt-1 max-w-2xl text-sm text-[var(--color-text-muted)]">
-            {data?.meta?.total
-              ? `${data.meta.total} paths in catalog. ${data.meta.with_graph_cache ?? '—'} cached on server; others fetch from roadmap.sh on first open. Articles need local syllabus content.`
-              : 'Interactive career paths with map and topic notes.'}
+            {total
+              ? `${total} role paths. Open a map, follow the topics in order, and read notes when they are available.`
+              : 'Interactive career paths with a topic map and notes.'}
           </p>
         </div>
       </header>
 
       {data?.source === 'bundle' ? (
         <p className="text-xs text-[var(--color-text-muted)]" role="status">
-          Using bundled catalog while the API is unavailable.
+          Showing the saved catalog while live updates are unavailable.
         </p>
       ) : null}
 
-      <div className="roadmap-catalog-tools flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-sm">
-          <span className="font-semibold">Search</span>
+      <div className="roadmap-catalog-tools">
+        <label className="roadmap-catalog-search">
+          <span>Search</span>
           <input
             className="jr-control px-3 py-2"
             value={query}
@@ -75,57 +84,58 @@ export function RoadmapsPage() {
             aria-label="Search roadmaps"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-semibold">Category</span>
-          <select
-            className="jr-control px-3 py-2"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-            aria-label="Filter by category"
-          >
-            {categories.map((value) => (
-              <option key={value} value={value}>
-                {value === 'all' ? 'All categories' : value}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="roadmap-catalog-filters" role="group" aria-label="Filter by category">
+          {categories.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={category === value ? 'roadmap-catalog-chip is-active' : 'roadmap-catalog-chip'}
+              aria-pressed={category === value}
+              onClick={() => setCategory(value)}
+            >
+              {value === 'all' ? 'All categories' : value}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading ? <p className="text-sm text-[var(--color-text-muted)]">Loading roadmaps…</p> : null}
       {isError ? (
         <div className="space-y-2">
-          <p className="text-sm text-[var(--color-danger)]" role="alert">Could not load roadmaps.</p>
+          <p className="text-sm text-[var(--color-danger)]" role="alert">
+            Could not load roadmaps.
+          </p>
           <Button type="button" variant="secondary" size="sm" onClick={() => refetch()}>
             Retry
           </Button>
         </div>
       ) : null}
 
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {!isLoading && !isError ? (
+        <p className="text-xs text-[var(--color-text-muted)]" role="status">
+          {filtered.length === roadmaps.length
+            ? `${filtered.length} path${filtered.length === 1 ? '' : 's'}`
+            : `${filtered.length} of ${roadmaps.length} paths`}
+        </p>
+      ) : null}
+
+      <ul className="roadmap-catalog-grid">
         {filtered.map((item) => (
           <li key={item.family_slug}>
-            <Link
-              to={`/roadmaps/${item.family_slug}`}
-              className="roadmap-catalog-card block h-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 no-underline transition-colors hover:border-[var(--color-border-strong)]"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-[var(--color-text)]">{item.title}</h2>
-                {item.preview_only ? <Badge variant="warning">Preview</Badge> : null}
-                {!item.student_eligible ? <Badge variant="default">Staff</Badge> : null}
-                {item.graph_available === false ? (
-                  <Badge variant="warning">Fetch on open</Badge>
-                ) : item.source === 'official' || item.source === 'roadmap.sh' ? (
-                  <Badge variant="success">Cached map</Badge>
-                ) : null}
+            <Link to={`/roadmaps/${item.family_slug}`} className="roadmap-catalog-card">
+              <div className="roadmap-catalog-card-top">
+                <p className="roadmap-catalog-kicker">{categoryForSlug(item.family_slug)}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.preview_only ? <Badge variant="warning">Preview</Badge> : null}
+                  {!item.student_eligible ? <Badge variant="default">Staff</Badge> : null}
+                </div>
               </div>
-              <p className="mt-2 text-sm text-[var(--color-text-muted)] line-clamp-2">{item.description}</p>
-              <p className="mt-3 text-xs text-[var(--color-text-subtle)]">
-                {item.articles_available ? 'Map + articles' : 'Map only (articles not provisioned)'}
+              <h2>{displayRoadmapTitle(item.title)}</h2>
+              <p className="roadmap-catalog-copy">{displayRoadmapDescription(item.title, item.description)}</p>
+              <p className="roadmap-catalog-meta">
+                {item.articles_available ? 'Map and topic notes' : 'Map only'}
               </p>
-              <span className="mt-3 inline-block text-sm font-semibold text-[var(--color-accent)]">
-                Open roadmap →
-              </span>
+              <span className="roadmap-catalog-open">Open roadmap</span>
             </Link>
           </li>
         ))}
