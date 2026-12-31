@@ -11,6 +11,7 @@ function getPageTitle(pathname: string): string {
     }
   }
   if (pathname === '/') return 'Overview'
+  if (pathname.startsWith('/roadmaps')) return 'Career roadmaps'
   if (pathname.startsWith('/library')) return 'Library'
   if (pathname.startsWith('/support/requests')) return 'My requests'
   if (pathname.startsWith('/admin/library')) return 'Library'
@@ -56,7 +57,12 @@ export function AppLayout() {
   const title = getPageTitle(location.pathname)
   const shell = resolveShell(location.pathname)
   const compact = shell !== 'standard'
-  const wide = shell === 'standard' && location.pathname.startsWith('/jobs') && location.pathname !== '/jobs/preferences'
+  const roadmapSection = location.pathname === '/roadmaps' || location.pathname.startsWith('/roadmaps/')
+  const roadmapViewer = location.pathname.startsWith('/roadmaps/')
+  const wide =
+    shell === 'standard' &&
+    ((location.pathname.startsWith('/jobs') && location.pathname !== '/jobs/preferences') ||
+      location.pathname.startsWith('/roadmaps'))
 
   return (
     <div
@@ -68,9 +74,10 @@ export function AppLayout() {
       )}
       data-shell={shell}
       data-layout={wide ? 'wide' : 'reading'}
+      data-roadmap-viewer={roadmapViewer ? 'true' : undefined}
     >
       <Masthead compact={compact} />
-      {shell === 'standard' ? (
+      {shell === 'standard' && !roadmapSection ? (
         <div className="jr-subheader">
           <p className="jr-breadcrumb">
             <span>Workspace</span>

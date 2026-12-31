@@ -36,6 +36,8 @@ export function shouldHideOfficialNode(
     return true
   }
   if (label.includes('find the detailed version of this roadmap')) return true
+  if (label.includes('scrimba') || href.includes('scrimba.com')) return true
+  if (/\b\d+%\s*off\b/.test(label) || label.includes('off on their')) return true
 
   return false
 }

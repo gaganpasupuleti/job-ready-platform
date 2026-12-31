@@ -5,8 +5,13 @@ import { toFlowEdge } from '../src/features/roadmap-official/graph.ts'
 import { assertValidGraphShape } from '../src/features/roadmap-official/graphValidation.ts'
 import { flowDuration } from '../src/features/roadmap-official/roadmapMotion.ts'
 import {
+  displayRoadmapDescription,
+  displayRoadmapTitle,
+} from '../src/features/roadmap-official/roadmapDisplay.ts'
+import {
   internalRoadmapPath,
   rewriteRoadmapShMarkdown,
+  shouldHideOfficialNode,
 } from '../src/features/roadmap-official/roadmapShLinks.ts'
 test('toFlowEdge maps roadmap.sh handle ids to unique React Flow handles', () => {
   const edge = toFlowEdge({
@@ -50,4 +55,23 @@ test('internalRoadmapPath respects allowed slugs', () => {
 test('flowDuration returns zero when reduced motion is on', () => {
   assert.equal(flowDuration(true, 280), 0)
   assert.equal(flowDuration(false, 280), 280)
+})
+
+test('displayRoadmapTitle restores acronyms and catalog placeholders', () => {
+  assert.equal(displayRoadmapTitle('Ai Engineer'), 'AI Engineer')
+  assert.equal(displayRoadmapTitle('Aws'), 'AWS')
+  assert.equal(displayRoadmapTitle('Git Github'), 'Git and GitHub')
+  assert.equal(
+    displayRoadmapDescription('Ai Engineer', 'Career path: ai-engineer.'),
+    'Follow the AI Engineer map, open each topic, and read notes when they are available.',
+  )
+})
+
+test('shouldHideOfficialNode hides roadmap.sh and Scrimba promo cards', () => {
+  assert.equal(shouldHideOfficialNode({ data: { label: 'roadmap.sh' } }), true)
+  assert.equal(
+    shouldHideOfficialNode({ data: { label: 'Scrimba is offering 20% off on their AI Engineer course' } }),
+    true,
+  )
+  assert.equal(shouldHideOfficialNode({ data: { label: 'What is an AI Engineer?' } }), false)
 })

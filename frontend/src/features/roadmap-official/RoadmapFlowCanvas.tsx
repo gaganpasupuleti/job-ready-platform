@@ -39,9 +39,9 @@ function contentNodesForFit(nodes: Node[]) {
 
 function roadmapOverviewFitOptions(reduceMotion: boolean, durationMs = 220): FitViewOptions {
   return {
-    padding: 0.22,
+    padding: 0.18,
     duration: flowDuration(reduceMotion, durationMs),
-    minZoom: 0.55,
+    minZoom: 0.2,
     maxZoom: 1,
   }
 }
@@ -70,7 +70,7 @@ function RoadmapViewportFit({
   layoutGuardRef: MutableRefObject<{ until: number; snapshot: Viewport } | null>
   userNavigatingRef: MutableRefObject<boolean>
 }) {
-  const { fitView, getNodes } = useReactFlow()
+  const { fitView, getNodes, getNodesBounds, setViewport } = useReactFlow()
   const nodesInitialized = useNodesInitialized()
   const fitScopeRef = useRef('')
 
@@ -80,11 +80,35 @@ function RoadmapViewportFit({
     }
     const content = contentNodesForFit(getNodes())
     if (content.length === 0) return
-    fitView({
-      nodes: content.map((node) => ({ id: node.id })),
-      ...roadmapOverviewFitOptions(reduceMotion),
-    })
-  }, [articlePanelOpen, fitView, getNodes, reduceMotion, layoutGuardRef, userNavigatingRef])
+    const pane = document.querySelector('.ors-canvas .react-flow') as HTMLElement | null
+    if (!pane) {
+      fitView({
+        nodes: content.map((node) => ({ id: node.id })),
+        ...roadmapOverviewFitOptions(reduceMotion),
+      })
+      return
+    }
+    const bounds = getNodesBounds(content)
+    const padding = 36
+    const widthZoom = (pane.clientWidth - padding * 2) / Math.max(bounds.width, 1)
+    const minReadable = pane.clientWidth < 700 ? 0.28 : 0.62
+    const zoom = Math.min(1, Math.max(minReadable, widthZoom))
+    const x = pane.clientWidth / 2 - (bounds.x + bounds.width / 2) * zoom
+    const y = padding - bounds.y * zoom
+    void setViewport(
+      { x, y, zoom },
+      { duration: flowDuration(reduceMotion, 220) },
+    )
+  }, [
+    articlePanelOpen,
+    fitView,
+    getNodes,
+    getNodesBounds,
+    reduceMotion,
+    layoutGuardRef,
+    userNavigatingRef,
+    setViewport,
+  ])
 
   useEffect(() => {
     if (!nodesInitialized) return
@@ -384,7 +408,7 @@ export function RoadmapFlowCanvas({
         nodesConnectable={false}
         elementsSelectable
         deleteKeyCode={null}
-        minZoom={0.35}
+        minZoom={0.2}
         maxZoom={1.75}
         proOptions={{ hideAttribution: true }}
         defaultEdgeOptions={{ type: 'smoothstep' }}

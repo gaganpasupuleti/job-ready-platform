@@ -67,7 +67,7 @@ export function LoginWindow({ from }: Props) {
           <Logo />
         </Link>
         <h2 id="login-window-heading">Sign in to JobReady</h2>
-        <p className="auth-lead">Sign in to browse jobs, save roles, and track applications.</p>
+        <p className="auth-lead">Sign in to open your jobs, practice, roadmaps, and library.</p>
         {DEV_AUTO_LOGIN ? (
           <p className="auth-dev-banner" role="status">
             Dev mode: credentials pre-filled.
@@ -117,7 +117,7 @@ export function LoginWindow({ from }: Props) {
           </p>
         ) : (
           <p className="auth-footer-link text-[var(--color-text-muted)]">
-            Registration is invite-only on live. Use operator-issued credentials.
+            Registration is invite-only. Use the account your instructor issued.
           </p>
         )}
         <p className="auth-footer-link mt-2">

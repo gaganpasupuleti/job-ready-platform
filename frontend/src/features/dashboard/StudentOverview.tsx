@@ -115,7 +115,7 @@ export function StudentOverview({ userId }: { userId: string }) {
       <Card className="min-w-0 lg:col-span-2">
         <CardHeader
           title="This UTC week"
-          description="Monday 00:00:00 UTC through the next Monday, excluding the end. Opening a page is not counted."
+          description="Counts this week's practice from Monday 00:00 UTC. Opening a page is not counted."
         />
         {trackerState.loading ? <p className="text-sm text-[var(--color-text-muted)]">Loading weekly practice</p> : null}
         {trackerState.unavailable ? (
@@ -297,7 +297,6 @@ function WeekDetails({ tracker }: { tracker: PracticeTracker }) {
   const accuracy = mcqAccuracyState(tracker.mcq_accuracy.accuracy_percent)
   return (
     <div className="space-y-4">
-      <p className="break-words text-xs text-[var(--color-text-muted)]">{tracker.week.boundary}</p>
       <div className="grid gap-3 sm:grid-cols-4">
         <Metric label="MCQ answers" value={String(tracker.weekly_activity.mcq_finalized_answers)} />
         <Metric label="Coding submits" value={String(tracker.weekly_activity.coding_submits)} />

@@ -53,7 +53,7 @@ export function RoadmapTopicPanel({
   const html = topicMarkdown
     ? sanitizeArticleHtml(
         marked.parse(rewriteRoadmapShMarkdown(topicMarkdown, allowedSlugs), { async: false }) as string,
-      )
+      ).replace(/^<h1>[\s\S]*?<\/h1>\s*/i, '')
     : ''
 
   const errorMessage = topicErrorMessage(errorKind)
