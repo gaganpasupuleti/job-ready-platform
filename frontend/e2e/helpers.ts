@@ -363,11 +363,17 @@ export async function registerUser(
   await expect(page).not.toHaveURL(/\/register/)
 }
 
+export async function expectSignedOut(page: Page) {
+  await expect(page.getByRole('heading', { name: /sign in to jobready/i })).toBeVisible({
+    timeout: 15_000,
+  })
+}
+
 export async function logout(page: Page) {
   const logoutBtn = page.getByRole('button', { name: /^logout$/i })
   if (await logoutBtn.isVisible().catch(() => false)) {
     await logoutBtn.click()
-    await page.waitForURL(/\/login/, { timeout: 15_000 })
+    await expectSignedOut(page)
     return
   }
   const account = page.getByRole('button', { name: /account menu/i })
@@ -380,7 +386,7 @@ export async function logout(page: Page) {
     timeout: 8_000,
   })
   await signOut.click()
-  await page.waitForURL(/\/login/, { timeout: 15_000 })
+  await expectSignedOut(page)
 }
 
 export async function openPrimaryNav(page: Page) {
@@ -461,11 +467,11 @@ export async function loginInApp(
   user: { email: string; password: string },
 ) {
   await attachApiProxy(page.context())
-  await expect(page).toHaveURL(/\/login/)
+  await expectSignedOut(page)
   await page.getByLabel('Email').fill(user.email)
   await page.getByLabel('Password').fill(user.password)
   await page.getByRole('button', { name: /sign in/i }).click()
-  await expect(page).not.toHaveURL(/\/login/)
+  await expect(page.getByRole('heading', { name: /sign in to jobready/i })).toHaveCount(0)
 }
 
 export function attachConsoleGuard(page: Page) {

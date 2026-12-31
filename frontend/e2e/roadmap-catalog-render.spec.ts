@@ -9,6 +9,7 @@ import {
   loginAccessToken,
   loginAs,
 } from './helpers'
+import { displayRoadmapTitle } from '../src/features/roadmap-official/roadmapDisplay'
 import {
   assertCatalogTotals,
   auditSlugInBrowser,
@@ -17,7 +18,9 @@ import {
 } from './roadmap-catalog-shared'
 
 const fixtures = loadManifest()
-const titleBySlug = new Map(bundledCatalog.roadmaps.map((r) => [r.family_slug, r.title]))
+const titleBySlug = new Map(
+  bundledCatalog.roadmaps.map((r) => [r.family_slug, displayRoadmapTitle(r.title)]),
+)
 const BATCH_SIZE = 18
 const batches: string[][] = []
 for (let i = 0; i < bundledSlugs.length; i += BATCH_SIZE) {
