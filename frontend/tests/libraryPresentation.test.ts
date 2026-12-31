@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import assert from 'node:assert/strict'
+import test from 'node:test'
 
-import { dedupeLibraryBooks, formatLibraryTitle } from '@/features/library/libraryPresentation'
-import type { StudentBook } from '@/services/libraryService'
+import {
+  dedupeLibraryBooks,
+  displayLibraryDescription,
+  formatLibraryTitle,
+  showLibraryCategoryBadge,
+} from '../src/features/library/libraryPresentation.ts'
+import type { StudentBook } from '../src/services/libraryService.ts'
 
 function book(id: string, title: string): StudentBook {
   return {
@@ -19,15 +25,29 @@ function book(id: string, title: string): StudentBook {
   }
 }
 
-describe('formatLibraryTitle', () => {
-  it('title-cases screaming ingest filenames', () => {
-    expect(formatLibraryTitle('CODING FOR BEGINNERS USING PYTHON')).toBe('Coding For Beginners Using Python')
-  })
+test('formatLibraryTitle title-cases screaming ingest filenames', () => {
+  assert.equal(formatLibraryTitle('CODING FOR BEGINNERS USING PYTHON'), 'Coding For Beginners Using Python')
 })
 
-describe('dedupeLibraryBooks', () => {
-  it('keeps the first row per normalized title', () => {
-    const items = [book('a', 'Same Title'), book('b', 'same title')]
-    expect(dedupeLibraryBooks(items).map((row) => row.id)).toEqual(['a'])
-  })
+test('dedupeLibraryBooks keeps the first row per normalized title', () => {
+  const items = [book('a', 'Same Title'), book('b', 'same title')]
+  assert.deepEqual(
+    dedupeLibraryBooks(items).map((row) => row.id),
+    ['a'],
+  )
+})
+
+test('showLibraryCategoryBadge hides the Imported category when the author is already marked imported', () => {
+  assert.equal(showLibraryCategoryBadge('Imported', 'Cloudflare import'), false)
+})
+
+test('showLibraryCategoryBadge keeps a real category next to the Imported badge', () => {
+  assert.equal(showLibraryCategoryBadge('Python', 'Cloudflare import'), true)
+})
+
+test('displayLibraryDescription replaces Cloudflare ingest copy', () => {
+  assert.equal(
+    displayLibraryDescription('Catalog entry for Python.pdf in Cloudflare storage.'),
+    'Open this PDF to read it in the app, or save your reading status.',
+  )
 })
