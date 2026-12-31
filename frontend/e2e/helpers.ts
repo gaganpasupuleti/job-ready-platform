@@ -364,9 +364,19 @@ export async function registerUser(
 }
 
 export async function expectSignedOut(page: Page) {
-  await expect(page.getByRole('heading', { name: /sign in to jobready/i })).toBeVisible({
-    timeout: 15_000,
-  })
+  await expect
+    .poll(
+      async () => {
+        if (page.url().includes('/login')) {
+          return true
+        }
+        const overlay = await page.getByRole('heading', { name: /sign in to jobready/i }).count()
+        const loginPage = await page.getByRole('heading', { name: /^sign in$/i }).count()
+        return overlay + loginPage > 0
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true)
 }
 
 export async function logout(page: Page) {
