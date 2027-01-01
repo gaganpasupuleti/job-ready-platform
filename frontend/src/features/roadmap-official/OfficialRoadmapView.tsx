@@ -198,6 +198,7 @@ export function OfficialRoadmapView({ slug, title, description }: OfficialRoadma
           />
           Lock layout
         </label>
+        <div id="ors-map-controls" className="ors-toolbar-controls" />
       </div>
 
       {outlineQuery.trim() ? (

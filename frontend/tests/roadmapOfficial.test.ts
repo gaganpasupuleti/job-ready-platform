@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { toFlowEdge } from '../src/features/roadmap-official/graph.ts'
+import { buildFlowGraph, toFlowEdge } from '../src/features/roadmap-official/graph.ts'
 import { assertValidGraphShape } from '../src/features/roadmap-official/graphValidation.ts'
 import { flowDuration } from '../src/features/roadmap-official/roadmapMotion.ts'
 import {
@@ -13,6 +13,30 @@ import {
   rewriteRoadmapShMarkdown,
   shouldHideOfficialNode,
 } from '../src/features/roadmap-official/roadmapShLinks.ts'
+test('buildFlowGraph keeps title edges, legends, and drops self-loops', () => {
+  const graph = buildFlowGraph(
+    [
+      { id: 'title', type: 'title', position: { x: 0, y: 0 }, data: { label: 'AI Engineer' } },
+      { id: 'topic', type: 'topic', position: { x: 0, y: 80 }, data: { label: 'Introduction' } },
+      {
+        id: 'legend',
+        type: 'legend',
+        position: { x: 200, y: 0 },
+        data: { legends: [{ label: 'Beginner', color: '#38761d' }] },
+      },
+    ],
+    [
+      { id: 'e-title', source: 'title', target: 'topic', sourceHandle: 'y2', targetHandle: 'y1' },
+      { id: 'e-loop', source: 'topic', target: 'topic', sourceHandle: 'z2', targetHandle: 'z1' },
+    ],
+  )
+  assert.equal(graph.nodes.some((node) => node.id === 'legend'), true)
+  assert.deepEqual(
+    graph.edges.map((edge) => edge.id),
+    ['e-title'],
+  )
+})
+
 test('toFlowEdge maps roadmap.sh handle ids to unique React Flow handles', () => {
   const edge = toFlowEdge({
     id: 'e1',
@@ -50,6 +74,8 @@ test('internalRoadmapPath respects allowed slugs', () => {
   const allowed = new Set(['python'])
   assert.equal(internalRoadmapPath('https://roadmap.sh/python', allowed), '/roadmaps/python')
   assert.equal(internalRoadmapPath('https://roadmap.sh/devops', allowed), null)
+  assert.equal(internalRoadmapPath('/python', allowed), '/roadmaps/python')
+  assert.equal(internalRoadmapPath('/backend?r=backend-beginner'), '/roadmaps/backend-beginner')
 })
 
 test('flowDuration returns zero when reduced motion is on', () => {
@@ -74,4 +100,11 @@ test('shouldHideOfficialNode hides roadmap.sh and Scrimba promo cards', () => {
     true,
   )
   assert.equal(shouldHideOfficialNode({ data: { label: 'What is an AI Engineer?' } }), false)
+  assert.equal(
+    shouldHideOfficialNode({
+      data: { label: 'This version is designed for beginners. Make sure to visit the detailed version' },
+    }),
+    true,
+  )
+  assert.equal(shouldHideOfficialNode({ data: { label: 'Visit the Detailed Version' } }), true)
 })

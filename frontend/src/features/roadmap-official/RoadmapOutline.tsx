@@ -11,7 +11,7 @@ function outlineEntries(nodes: OfficialRoadmapNode[]) {
   return nodes
     .filter((node) => {
       const t = node.type
-      return t === 'topic' || t === 'subtopic'
+      return t === 'topic' || t === 'subtopic' || t === 'todo' || t === 'resourceButton'
     })
     .map((node) => ({
       id: node.id,

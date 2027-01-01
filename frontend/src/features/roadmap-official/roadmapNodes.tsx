@@ -67,6 +67,7 @@ function VerticalConnector({ data }: NodeProps) {
   const raw = (data as NodeData).raw
   return (
     <div className="ors-connector ors-connector--vertical">
+      <RoadmapHandles />
       <span style={connectorLineStyle(raw, 'vertical')} />
     </div>
   )
@@ -76,6 +77,7 @@ function HorizontalConnector({ data }: NodeProps) {
   const raw = (data as NodeData).raw
   return (
     <div className="ors-connector ors-connector--horizontal">
+      <RoadmapHandles />
       <span style={connectorLineStyle(raw, 'horizontal')} />
     </div>
   )
@@ -89,6 +91,7 @@ function SectionGroup({ data }: NodeProps) {
   const label = raw.data?.label?.trim()
   return (
     <div className="ors-section" style={{ background: bg, borderColor: border }}>
+      <RoadmapHandles />
       {label ? <span className="ors-section-label">{label}</span> : null}
     </div>
   )
@@ -97,6 +100,7 @@ function SectionGroup({ data }: NodeProps) {
 function classForKind(kind: string): string {
   switch (kind) {
     case 'subtopic':
+    case 'todo':
       return 'ors-node ors-node--subtopic'
     case 'topic':
       return 'ors-node ors-node--topic'
@@ -104,6 +108,8 @@ function classForKind(kind: string): string {
       return 'ors-node ors-node--title'
     case 'button':
       return 'ors-node ors-node--button'
+    case 'resourceButton':
+      return 'ors-node ors-node--resource'
     case 'paragraph':
       return 'ors-node ors-node ors-node--paragraph'
     case 'label':
@@ -118,13 +124,49 @@ function RoadmapNodeCard({ data }: NodeProps) {
   const kind = payload.nodeType
   const raw = payload.raw
   const className = classForKind(kind)
-  const needsHandles = ['subtopic', 'topic', 'button', 'label', 'paragraph'].includes(kind)
   const inline = inlineFromRaw(raw, kind)
+  const badge = raw.data?.badge?.trim()
 
   return (
     <div className={className} style={inline}>
-      {needsHandles ? <RoadmapHandles /> : null}
+      <RoadmapHandles />
+      {badge ? <span className="ors-node-badge">{badge}</span> : null}
       <span className="ors-node-text">{payload.label}</span>
+    </div>
+  )
+}
+
+function LegendNode({ data }: NodeProps) {
+  const raw = (data as NodeData).raw
+  const items = raw.data?.legends ?? []
+  return (
+    <div className="ors-legend">
+      <RoadmapHandles />
+      <p className="ors-legend-title">Legend</p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id ?? item.label}>
+            <span className="ors-legend-swatch" style={{ background: item.color ?? '#64748b' }} />
+            {item.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function ChecklistNode({ data }: NodeProps) {
+  const raw = (data as NodeData).raw
+  const items = raw.data?.checklists ?? []
+  return (
+    <div className="ors-checklist">
+      <RoadmapHandles />
+      <p className="ors-legend-title">Checklist</p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id ?? item.label}>{item.label}</li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -176,4 +218,6 @@ export const nodeTypes: NodeTypes = {
   vertical: VerticalConnector,
   horizontal: HorizontalConnector,
   section: SectionGroup,
+  legend: LegendNode,
+  checklist: ChecklistNode,
 }
