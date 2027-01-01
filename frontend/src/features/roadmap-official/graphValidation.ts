@@ -59,7 +59,7 @@ export function filterOutlineNodes(nodes: OfficialRoadmapNode[], filter: string)
   const needle = filter.trim().toLowerCase()
   return nodes.filter((node) => {
     const t = node.type
-    if (t !== 'topic' && t !== 'subtopic') return false
+    if (t !== 'topic' && t !== 'subtopic' && t !== 'todo' && t !== 'resourceButton') return false
     const label = node.data?.label?.trim() ?? ''
     if (!label) return false
     return !needle || label.toLowerCase().includes(needle)

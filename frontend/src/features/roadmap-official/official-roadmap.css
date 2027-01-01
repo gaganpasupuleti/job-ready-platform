@@ -232,6 +232,10 @@
   color: var(--color-text-muted);
 }
 
+.ors-toolbar-controls {
+  margin-left: auto;
+}
+
 .ors-layout {
   flex: 1;
   display: grid;
@@ -346,7 +350,7 @@
 
 .ors-canvas .react-flow__edge-path {
   stroke: var(--ors-line);
-  stroke-width: 2;
+  stroke-width: 2.4;
 }
 
 .ors-canvas .react-flow__edge.animated .react-flow__edge-path {
@@ -361,14 +365,13 @@
 
 .ors-controls {
   display: flex;
-  flex-direction: column;
-  margin: 0 0 10px 10px;
+  flex-direction: row;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--ors-border);
   border-radius: var(--radius-md, 6px);
   overflow: hidden;
   background: var(--color-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
 }
 
 .ors-controls-btn {
@@ -378,14 +381,14 @@
   width: 32px;
   height: 32px;
   border: none;
-  border-bottom: 1px solid var(--ors-border);
+  border-right: 1px solid var(--ors-border);
   background: var(--color-surface);
   color: var(--ors-ink);
   cursor: pointer;
 }
 
 .ors-controls-btn:last-child {
-  border-bottom: none;
+  border-right: none;
 }
 
 .ors-controls-btn:hover {
@@ -417,15 +420,17 @@
 }
 
 .ors-node {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0.6rem;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
   font-size: 14px;
   line-height: 1.3;
   text-align: center;
-  border-radius: var(--radius-md, 6px);
-  border: 1px solid var(--ors-border);
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ors-ink) 16%, transparent);
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -433,17 +438,43 @@
   cursor: pointer;
   color: var(--ors-ink);
   background: var(--color-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 6px 16px rgb(28 25 23 / 0.06);
 }
 
 .ors-node--subtopic {
-  background: var(--ors-subtopic);
+  background: color-mix(in srgb, var(--ors-subtopic) 88%, white);
   font-weight: 600;
 }
 
 .ors-node--topic {
-  background: color-mix(in srgb, var(--ors-milestone) 55%, var(--color-surface));
+  background: linear-gradient(180deg, #f6de7a 0%, #efd067 100%);
+  border-color: color-mix(in srgb, #b0891d 35%, transparent);
   font-weight: 700;
+}
+
+.ors-node--resource {
+  justify-content: flex-start;
+  text-align: left;
+  background: #ffe7a3;
+  border-color: color-mix(in srgb, #b0891d 28%, transparent);
+  font-weight: 600;
+}
+
+.ors-node-badge {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #5b21b6;
+  color: #fff;
+  padding: 0.1rem 0.4rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ors-node--title {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
 }
 
 .ors-node--title,
@@ -569,8 +600,11 @@
   }
 
   .ors-toggle {
-    margin-left: auto;
     white-space: nowrap;
+  }
+
+  .ors-toolbar-controls {
+    margin-left: 0;
   }
 
   .ors-layout {
@@ -711,13 +745,62 @@
 }
 
 .ors-section {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  border: 1px dashed var(--ors-border);
-  border-radius: var(--radius-md, 6px);
+  border: 1px dashed color-mix(in srgb, var(--ors-line) 35%, var(--ors-border));
+  border-radius: 12px;
   pointer-events: none;
-  background: color-mix(in srgb, var(--color-surface) 92%, var(--ors-paper));
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+}
+
+.ors-legend,
+.ors-checklist {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ors-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 18px rgb(28 25 23 / 0.06);
+}
+
+.ors-legend-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ors-legend ul,
+.ors-checklist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ors-legend li,
+.ors-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ors-ink);
+}
+
+.ors-legend-swatch {
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .ors-section-label {

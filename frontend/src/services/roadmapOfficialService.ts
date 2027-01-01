@@ -46,7 +46,10 @@ export interface OfficialRoadmapNode {
     href?: string
     color?: string
     backgroundColor?: string
+    badge?: string
     links?: Array<{ id?: string; label: string; href?: string; url?: string }>
+    legends?: Array<{ id?: string; label: string; color?: string }>
+    checklists?: Array<{ id?: string; label: string }>
     style?: Record<string, unknown>
   }
   style?: Record<string, unknown>

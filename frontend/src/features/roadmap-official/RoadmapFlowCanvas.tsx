@@ -7,12 +7,12 @@ import {
   useState,
   type MutableRefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   Background,
   BackgroundVariant,
   MiniMap,
-  Panel,
   ReactFlow,
   useEdgesState,
   useNodesInitialized,
@@ -91,8 +91,7 @@ function RoadmapViewportFit({
     const bounds = getNodesBounds(content)
     const padding = 36
     const widthZoom = (pane.clientWidth - padding * 2) / Math.max(bounds.width, 1)
-    const minReadable = pane.clientWidth < 700 ? 0.28 : 0.62
-    const zoom = Math.min(1, Math.max(minReadable, widthZoom))
+    const zoom = Math.min(1, Math.max(0.2, widthZoom))
     const x = pane.clientWidth / 2 - (bounds.x + bounds.width / 2) * zoom
     const y = padding - bounds.y * zoom
     void setViewport(
@@ -124,6 +123,18 @@ function RoadmapViewportFit({
   }, [resetToken, nodesInitialized, fitOverview, articlePanelOpen])
 
   useEffect(() => {
+    if (!nodesInitialized) return
+    const pane = document.querySelector('.ors-canvas .react-flow')
+    if (!pane) return
+    const observer = new ResizeObserver(() => {
+      if (userNavigatingRef.current) return
+      fitOverview()
+    })
+    observer.observe(pane)
+    return () => observer.disconnect()
+  }, [fitOverview, nodesInitialized, userNavigatingRef])
+
+  useEffect(() => {
     if (!focusNodeId || !nodesInitialized) return
     fitView({
       nodes: [{ id: focusNodeId }],
@@ -150,9 +161,16 @@ function RoadmapControls({
 }) {
   const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow()
   const duration = (ms: number) => flowDuration(reduceMotion, ms)
+  const [host, setHost] = useState<HTMLElement | null>(null)
 
-  return (
-    <Panel position="bottom-left" className="ors-controls">
+  useLayoutEffect(() => {
+    setHost(document.getElementById('ors-map-controls'))
+  }, [])
+
+  if (!host) return null
+
+  return createPortal(
+    <div className="ors-controls" role="group" aria-label="Map view">
       <button
         type="button"
         className="ors-controls-btn"
@@ -202,7 +220,8 @@ function RoadmapControls({
       >
         ◫
       </button>
-    </Panel>
+    </div>,
+    host,
   )
 }
 
@@ -368,7 +387,14 @@ export function RoadmapFlowCanvas({
           return
         }
       }
-      if (t === 'subtopic' || t === 'topic') {
+      if (t === 'resourceButton') {
+        const href = raw.data?.href ?? ''
+        if (href.startsWith('http')) {
+          window.open(href, '_blank', 'noopener,noreferrer')
+          return
+        }
+      }
+      if (t === 'subtopic' || t === 'topic' || t === 'todo' || t === 'resourceButton') {
         beginLayoutTransition()
         onTopicSelect(raw)
       }
@@ -399,7 +425,6 @@ export function RoadmapFlowCanvas({
         nodesDraggable={!layoutLocked}
         nodeDragThreshold={10}
         autoPanOnNodeDrag={false}
-        onlyRenderVisibleElements
         panOnDrag
         panOnScroll
         selectNodesOnDrag={false}

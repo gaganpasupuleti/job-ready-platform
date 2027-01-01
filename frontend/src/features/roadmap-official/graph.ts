@@ -14,7 +14,18 @@ function nodeDimensions(
   const width = raw.width ?? raw.measured?.width
   const height = raw.height ?? raw.measured?.height
   if (width && height) return { width, height }
-  if (nodeType !== 'topic' && nodeType !== 'subtopic' && nodeType !== 'button') {
+  if (nodeType === 'legend' || nodeType === 'checklist') {
+    const rows =
+      nodeType === 'legend' ? (raw.data?.legends?.length ?? 3) : (raw.data?.checklists?.length ?? 4)
+    return { width: width ?? 340, height: height ?? 48 + rows * 28 }
+  }
+  if (
+    nodeType !== 'topic' &&
+    nodeType !== 'subtopic' &&
+    nodeType !== 'button' &&
+    nodeType !== 'todo' &&
+    nodeType !== 'resourceButton'
+  ) {
     return { width: width ?? undefined, height: height ?? undefined }
   }
   const chars = Math.max(label.length, 8)
@@ -27,6 +38,16 @@ function nodeDimensions(
   }
 }
 
+function withSize(node: Node, width?: number, height?: number): Node {
+  if (!width && !height) return node
+  return {
+    ...node,
+    width,
+    height,
+    style: { ...node.style, width, height },
+  }
+}
+
 export function toFlowNode(raw: OfficialRoadmapNode): Node | null {
   if (!raw.position) return null
   const nodeType = raw.type ?? 'default'
@@ -34,46 +55,68 @@ export function toFlowNode(raw: OfficialRoadmapNode): Node | null {
   const height = raw.height ?? raw.measured?.height
 
   if (nodeType === 'vertical' || nodeType === 'horizontal') {
-    return {
-      id: raw.id,
-      type: nodeType,
-      position: { ...raw.position },
-      data: { label: '', nodeType, raw },
-      width: width ?? 20,
-      height: height ?? 40,
-      draggable: false,
-      selectable: false,
-      focusable: false,
-      zIndex: 10,
-    }
+    return withSize(
+      {
+        id: raw.id,
+        type: nodeType,
+        position: { ...raw.position },
+        data: { label: '', nodeType, raw },
+        draggable: false,
+        selectable: false,
+        focusable: false,
+        zIndex: 10,
+      },
+      width ?? 20,
+      height ?? 40,
+    )
   }
 
   if (nodeType === 'linksgroup') {
     const groupLabel = raw.data?.label?.trim() ?? 'Related paths'
-    return {
-      id: raw.id,
-      type: 'linksgroup',
-      position: { ...raw.position },
-      data: { label: groupLabel, nodeType, raw },
-      width: width ?? 280,
-      height: height ?? 180,
-      draggable: false,
-      selectable: true,
-    }
+    return withSize(
+      {
+        id: raw.id,
+        type: 'linksgroup',
+        position: { ...raw.position },
+        data: { label: groupLabel, nodeType, raw },
+        draggable: false,
+        selectable: true,
+      },
+      width ?? 280,
+      height ?? 180,
+    )
   }
 
   if (nodeType === 'section') {
-    return {
-      id: raw.id,
-      type: 'section',
-      position: { ...raw.position },
-      data: { label: raw.data?.label ?? '', nodeType, raw },
-      width: width ?? 200,
-      height: height ?? 120,
-      draggable: false,
-      selectable: false,
-      zIndex: -1,
-    }
+    return withSize(
+      {
+        id: raw.id,
+        type: 'section',
+        position: { ...raw.position },
+        data: { label: raw.data?.label ?? '', nodeType, raw },
+        draggable: false,
+        selectable: false,
+        zIndex: -1,
+      },
+      width ?? 200,
+      height ?? 120,
+    )
+  }
+
+  if (nodeType === 'legend' || nodeType === 'checklist') {
+    const size = nodeDimensions(raw, nodeType, '')
+    return withSize(
+      {
+        id: raw.id,
+        type: nodeType,
+        position: { ...raw.position },
+        data: { label: raw.data?.label?.trim() ?? '', nodeType, raw },
+        draggable: false,
+        selectable: false,
+      },
+      size.width,
+      size.height,
+    )
   }
 
   const label = raw.data?.label?.trim()
@@ -81,16 +124,18 @@ export function toFlowNode(raw: OfficialRoadmapNode): Node | null {
 
   const size = nodeDimensions(raw, nodeType, label ?? '')
 
-  return {
-    id: raw.id,
-    type: 'roadmap',
-    position: { ...raw.position },
-    data: { label: label ?? '', nodeType, raw },
-    width: size.width,
-    height: size.height,
-    draggable: false,
-    selectable: true,
-  }
+  return withSize(
+    {
+      id: raw.id,
+      type: 'roadmap',
+      position: { ...raw.position },
+      data: { label: label ?? '', nodeType, raw },
+      draggable: false,
+      selectable: true,
+    },
+    size.width,
+    size.height,
+  )
 }
 
 const TOPIC_DRAG_TYPES = new Set(['topic', 'subtopic'])
@@ -147,7 +192,10 @@ export function buildFlowGraph(nodes: OfficialRoadmapNode[], edges: OfficialRoad
   })
   const flowEdges = edges
     .map(toFlowEdge)
-    .filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target))
+    .filter(
+      (edge) =>
+        edge.source !== edge.target && nodeIds.has(edge.source) && nodeIds.has(edge.target),
+    )
   return { nodes: flowNodes, edges: flowEdges }
 }
 
