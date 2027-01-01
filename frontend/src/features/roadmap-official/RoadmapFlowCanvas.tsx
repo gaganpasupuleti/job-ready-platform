@@ -19,7 +19,6 @@ import {
   useNodesState,
   useReactFlow,
   type Edge,
-  type FitViewOptions,
   type Node,
   type Viewport,
 } from '@xyflow/react'
@@ -31,19 +30,29 @@ import { internalRoadmapPath } from './roadmapShLinks'
 
 const layoutSessions = new Map<string, { nodes: Node[]; edges: Edge[] }>()
 
-const LAYOUT_SPACER_TYPES = new Set(['vertical', 'horizontal'])
-
-function contentNodesForFit(nodes: Node[]) {
-  return nodes.filter((node) => !LAYOUT_SPACER_TYPES.has((node.data as NodeData).nodeType))
+function roadmapPane(): HTMLElement | null {
+  return document.querySelector('.ors-canvas .react-flow')
 }
 
-function roadmapOverviewFitOptions(reduceMotion: boolean, durationMs = 220): FitViewOptions {
-  return {
-    padding: 0.18,
-    duration: flowDuration(reduceMotion, durationMs),
-    minZoom: 0.2,
-    maxZoom: 1,
+function fitRoadmapToPane(
+  nodes: Node[],
+  getNodesBounds: (nodes: Node[]) => { x: number; y: number; width: number; height: number },
+  setViewport: (viewport: Viewport, options?: { duration?: number }) => Promise<boolean> | void,
+  reduceMotion: boolean,
+  durationMs = 220,
+) {
+  const pane = roadmapPane()
+  if (!pane || pane.clientWidth < 80 || pane.clientHeight < 80 || nodes.length === 0) {
+    return false
   }
+  const bounds = getNodesBounds(nodes)
+  const padding = 36
+  const widthZoom = (pane.clientWidth - padding * 2) / Math.max(bounds.width, 1)
+  const zoom = Math.min(1, Math.max(0.2, widthZoom))
+  const x = pane.clientWidth / 2 - (bounds.x + bounds.width / 2) * zoom
+  const y = padding - bounds.y * zoom
+  void setViewport({ x, y, zoom }, { duration: flowDuration(reduceMotion, durationMs) })
+  return true
 }
 
 function layoutGuardActive(
@@ -76,31 +85,11 @@ function RoadmapViewportFit({
 
   const fitOverview = useCallback(() => {
     if (articlePanelOpen || layoutGuardActive(layoutGuardRef.current, userNavigatingRef.current)) {
-      return
+      return false
     }
-    const content = contentNodesForFit(getNodes())
-    if (content.length === 0) return
-    const pane = document.querySelector('.ors-canvas .react-flow') as HTMLElement | null
-    if (!pane) {
-      fitView({
-        nodes: content.map((node) => ({ id: node.id })),
-        ...roadmapOverviewFitOptions(reduceMotion),
-      })
-      return
-    }
-    const bounds = getNodesBounds(content)
-    const padding = 36
-    const widthZoom = (pane.clientWidth - padding * 2) / Math.max(bounds.width, 1)
-    const zoom = Math.min(1, Math.max(0.2, widthZoom))
-    const x = pane.clientWidth / 2 - (bounds.x + bounds.width / 2) * zoom
-    const y = padding - bounds.y * zoom
-    void setViewport(
-      { x, y, zoom },
-      { duration: flowDuration(reduceMotion, 220) },
-    )
+    return fitRoadmapToPane(getNodes(), getNodesBounds, setViewport, reduceMotion)
   }, [
     articlePanelOpen,
-    fitView,
     getNodes,
     getNodesBounds,
     reduceMotion,
@@ -112,9 +101,21 @@ function RoadmapViewportFit({
   useEffect(() => {
     if (!nodesInitialized) return
     if (fitScopeRef.current === graphKey) return
-    fitScopeRef.current = graphKey
-    const run = () => fitOverview()
-    requestAnimationFrame(() => requestAnimationFrame(run))
+    let cancelled = false
+    let attempts = 0
+    const run = () => {
+      if (cancelled) return
+      if (fitOverview()) {
+        fitScopeRef.current = graphKey
+        return
+      }
+      attempts += 1
+      if (attempts < 20) requestAnimationFrame(run)
+    }
+    requestAnimationFrame(run)
+    return () => {
+      cancelled = true
+    }
   }, [graphKey, nodesInitialized, fitOverview])
 
   useEffect(() => {
@@ -128,11 +129,11 @@ function RoadmapViewportFit({
     if (!pane) return
     const observer = new ResizeObserver(() => {
       if (userNavigatingRef.current) return
-      fitOverview()
+      if (fitOverview()) fitScopeRef.current = graphKey
     })
     observer.observe(pane)
     return () => observer.disconnect()
-  }, [fitOverview, nodesInitialized, userNavigatingRef])
+  }, [fitOverview, graphKey, nodesInitialized, userNavigatingRef])
 
   useEffect(() => {
     if (!focusNodeId || !nodesInitialized) return
@@ -159,7 +160,7 @@ function RoadmapControls({
   minimapOpen: boolean
   onToggleMinimap: () => void
 }) {
-  const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow()
+  const { zoomIn, zoomOut, getNodes, getNodesBounds, setViewport } = useReactFlow()
   const duration = (ms: number) => flowDuration(reduceMotion, ms)
   const [host, setHost] = useState<HTMLElement | null>(null)
 
@@ -200,11 +201,7 @@ function RoadmapControls({
         type="button"
         className="ors-controls-btn"
         onClick={() => {
-          const content = contentNodesForFit(getNodes())
-          fitView({
-            nodes: content.map((node) => ({ id: node.id })),
-            ...roadmapOverviewFitOptions(reduceMotion, 280),
-          })
+          fitRoadmapToPane(getNodes(), getNodesBounds, setViewport, reduceMotion, 280)
         }}
         aria-label="Fit overview"
         title="Fit overview"
@@ -290,7 +287,8 @@ export function RoadmapFlowCanvas({
     return () => observer.disconnect()
   }, [setViewport])
 
-  const onMoveStart = useCallback(() => {
+  const onMoveStart = useCallback((event: MouseEvent | TouchEvent | null) => {
+    if (!event) return
     userNavigatingRef.current = true
     layoutGuardRef.current = null
   }, [])

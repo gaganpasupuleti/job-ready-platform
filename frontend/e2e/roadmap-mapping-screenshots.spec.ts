@@ -52,9 +52,19 @@ test.describe('Roadmap mapping screenshots', () => {
         .poll(async () => page.locator('.ors-canvas .react-flow__node').count(), { timeout: 60_000 })
         .toBeGreaterThan(8)
 
+      const readableTopic = page.locator('.ors-canvas .ors-node--topic').first()
+      await expect(readableTopic).toBeVisible()
+      await expect
+        .poll(async () => (await readableTopic.boundingBox())?.height ?? 0, { timeout: 10_000 })
+        .toBeGreaterThan(28)
+
       await expect
         .poll(async () => page.locator('.ors-canvas .react-flow__edge').count(), { timeout: 20_000 })
         .toBe(expectedEdges)
+
+      if (slug === 'ai-data-scientist') {
+        await expect(page.locator('.ors-canvas .ors-connector')).toHaveCount(34)
+      }
 
       if (expectedLegends > 0) {
         await expect(page.locator('.ors-legend')).toHaveCount(expectedLegends)
@@ -74,6 +84,11 @@ test.describe('Roadmap mapping screenshots', () => {
         expect(globalBox!.x).toBeGreaterThanOrEqual(canvasBox!.x - 1)
         expect(globalBox!.x + globalBox!.width).toBeLessThanOrEqual(canvasBox!.x + canvasBox!.width + 1)
       }
+
+      await page.getByRole('button', { name: 'Fit overview' }).click()
+      await expect
+        .poll(async () => (await readableTopic.boundingBox())?.height ?? 0, { timeout: 10_000 })
+        .toBeGreaterThan(28)
 
       await page.screenshot({
         path: path.join(shotDir, `${slug}-1366.png`),
